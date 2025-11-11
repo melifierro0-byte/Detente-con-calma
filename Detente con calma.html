@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detente con calma</title>
+
+<!-- Fuente Ubuntu -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+    header img {
+    width: 230px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+  }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+  }
+
+  .game-container {
+    background-color: #ffffff;
+    width: 90%;
+    max-width: 650px;
+    border-radius: 25px;
+    padding: 25px;
+    margin-top: 25px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .game-container:hover {
+    transform: scale(1.01);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+
+  .header-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header-box h1 {
+    color: #1b2e4a;
+    font-weight: 700;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+
+  .header-box p {
+    color: #1b2e4a;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 90%;
+    max-width: 700px;
+    height: 250px;
+    margin: 0 auto 20px;
+    border: 3px solid #226EEE;
+    border-radius: 15px;
+    background: #F2F2F2;
+    overflow: hidden;
+  }
+
+  #moto {
+    position: absolute;
+    bottom: 30px;
+    left: 40px;
+    font-size: 50px;
+    transition: left 0.05s linear;
+  }
+
+  #linea {
+    position: absolute;
+    bottom: 0;
+    right: 100px;
+    width: 10px;
+    height: 100%;
+    background-color: red;
+    box-shadow: 0 0 15px red;
+  }
+
+
+  button {
+    font-size: 18px;
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background-color: #F7B923;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  button:hover {
+    background-color: #e67e00;
+    transform: scale(1.05);
+  }
+
+  #mensaje {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 30px;
+    color: #1b2e4a;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    #gameArea {
+      height: 200px;
+    }
+    #moto {
+      font-size: 40px;
+      bottom: 20px;
+    }
+    button {
+      font-size: 16px;
+      padding: 10px 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+     <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo Ruta de la Mente">
+  </header>
+
+<div class="game-container">
+
+  <div class="header-box">
+    <h1>Detente con calma</h1>
+    <p>Presiona <b>“Frena”</b> justo antes de la línea roja para detenerte justo a tiempo y asi evitar que ocurra un accidente.</p>
+  </div>
+
+  <div id="gameArea">
+    <div id="moto">🏍️</div>
+    <div id="linea"></div>
+  </div>
+
+  <div style="text-align:center;">
+    <button id="frenarBtn">Frena</button>
+    <button id="reiniciarBtn">Volver a intentarlo</button>
+  </div>
+
+  <div id="mensaje"></div>
+</div>
+
+<script>
+let moto = document.getElementById('moto');
+let frenarBtn = document.getElementById('frenarBtn');
+let reiniciarBtn = document.getElementById('reiniciarBtn');
+let msg = document.getElementById('mensaje');
+let area = document.getElementById('gameArea');
+
+let pos = 40;
+let velocidad = 4;
+let frenando = false;
+let intervalo;
+let areaWidth = area.offsetWidth;
+let lineaX = areaWidth - 120; // posición fija de la línea
+
+function mover() {
+  pos += velocidad;
+  moto.style.left = pos + "px";
+
+  // Detectar si toca la línea roja → pierdes
+  if (pos + 50 >= lineaX) { 
+    clearInterval(intervalo);
+    msg.textContent = "¡Te pasaste! Tocaste la línea roja.";
+    msg.style.color = "#ff4d4d";
+    frenarBtn.disabled = true;
+  }
+}
+
+function frenar() {
+  if (!frenando) {
+    frenando = true;
+    velocidad = 1.5;
+    msg.textContent = "Vas frenando...";
+    msg.style.color = "#1b2e4a";
+
+    setTimeout(() => {
+      clearInterval(intervalo);
+
+      let distancia = lineaX - (pos + 50);
+
+      if (distancia > 40) {
+        msg.textContent = "¡Frenaste demasiado pronto!";
+        msg.style.color = "#3458F9";
+      } else if (distancia >= 0 && distancia <= 40) {
+        msg.textContent = "¡Perfecto! Frenaste justo a tiempo.";
+        msg.style.color = "#00cc88";
+      } else {
+        msg.textContent = "¡Ups! Muy tarde, tocaste la línea.";
+        msg.style.color = "#ff4d4d";
+      }
+
+      frenarBtn.disabled = true;
+    }, 2000);
+  }
+}
+
+function reiniciarJuego() {
+  pos = 40;
+  velocidad = 4;
+  frenando = false;
+  moto.style.left = pos + "px";
+  msg.textContent = "";
+  msg.style.color = "#1b2e4a";
+  frenarBtn.disabled = false;
+  clearInterval(intervalo);
+  intervalo = setInterval(mover, 100);
+}
+
+// Inicia el movimiento
+intervalo = setInterval(mover, 100);
+
+frenarBtn.addEventListener('click', frenar);
+reiniciarBtn.addEventListener('click', reiniciarJuego);
+</script>
+
+</body>
+</html>
